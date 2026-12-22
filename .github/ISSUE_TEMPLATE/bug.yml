@@ -1,0 +1,6 @@
+name: Something is broken
+description: A page, an update or an export does not work
+labels: [bug]
+body:
+  - { type: textarea, id: what, attributes: { label: What happened, description: What did you do and what did you expect? }, validations: { required: true } }
+  - { type: textarea, id: logs, attributes: { label: Logs, description: "`docker compose logs api worker`. Remove anything private.", render: text } }

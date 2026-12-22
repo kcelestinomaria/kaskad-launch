@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.gz binary
+*.webp binary
+*.png binary
+*.mp4 binary
+data/** linguist-generated
+apps/web/public/geo/** linguist-generated

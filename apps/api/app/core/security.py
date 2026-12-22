@@ -1,0 +1,64 @@
+"""Access control.
+
+Two separate worlds: public intelligence (readable by anyone who can reach the server) and private
+workspaces (investigations). A workspace is addressed by a random 256-bit key that lives in the user's
+browser. Only its SHA-256 digest reaches the database, so a database leak does not grant access.
+"""
+
+import hashlib
+import hmac
+import re
+import time
+from collections import defaultdict, deque
+
+from fastapi import Header, HTTPException, Request
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.responses import JSONResponse
+
+from .config import settings
+
+KEY_RE = re.compile(r"^[A-Za-z0-9_-]{43,86}$")
+
+
+def workspace(x_workspace_key: str = Header(default="")) -> str:
+    if not KEY_RE.match(x_workspace_key):
+        raise HTTPException(401, "This request needs a valid workspace key.")
+    return hashlib.sha256(x_workspace_key.encode()).hexdigest()
+
+
+def operator(authorization: str = Header(default="")) -> None:
+    token = settings().admin_token
+    if not token:
+        raise HTTPException(403, "Operator endpoints are off. Set KASKAD_ADMIN_TOKEN to enable them.")
+    if not hmac.compare_digest(authorization.encode(), f"Bearer {token}".encode()):
+        raise HTTPException(401, "Operator token missing or wrong.")
+
+
+class Guard(BaseHTTPMiddleware):
+    """Per-client sliding-window rate limit plus conservative response headers."""
+
+    def __init__(self, app):
+        super().__init__(app)
+        self.hits: dict[str, deque[float]] = defaultdict(deque)
+
+    def client(self, request: Request) -> str:
+        if settings().trust_proxy and (fwd := request.headers.get("x-real-ip")):
+            return fwd
+        return request.client.host if request.client else "unknown"
+
+    async def dispatch(self, request: Request, call_next):
+        now, window = time.monotonic(), self.hits[self.client(request)]
+        while window and now - window[0] > 60:
+            window.popleft()
+        if len(window) >= settings().rate_limit_per_minute:
+            return JSONResponse(
+                {"detail": "Too many requests. Wait a minute and try again."}, 429, {"Retry-After": "60"}
+            )
+        window.append(now)
+        if len(self.hits) > 10_000:
+            self.hits = defaultdict(deque, {k: v for k, v in self.hits.items() if v and now - v[-1] < 60})
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["X-Frame-Options"] = "DENY"
+        return response

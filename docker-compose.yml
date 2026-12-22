@@ -1,0 +1,71 @@
+name: kaskad
+
+x-api: &api
+  build: { context: ., dockerfile: apps/api/Dockerfile }
+  image: kaskad-api
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  environment: &env
+    KASKAD_DATABASE_URL: postgresql+psycopg://kaskad:${POSTGRES_PASSWORD:-kaskad-local}@db:5432/kaskad
+    KASKAD_REDIS_URL: redis://redis:6379/0
+    KASKAD_DATA_DIR: /srv/data
+    KASKAD_ADMIN_TOKEN: ${KASKAD_ADMIN_TOKEN:-}
+    KASKAD_NVD_API_KEY: ${KASKAD_NVD_API_KEY:-}
+    KASKAD_AI_BASE_URL: ${KASKAD_AI_BASE_URL:-}
+    KASKAD_AI_API_KEY: ${KASKAD_AI_API_KEY:-}
+    KASKAD_AI_MODEL: ${KASKAD_AI_MODEL:-}
+    KASKAD_TRUST_PROXY: "true"
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kaskad
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kaskad-local}
+      POSTGRES_DB: kaskad
+    # Small write-ahead log: this database can always be rebuilt from its sources.
+    command: ["postgres", "-c", "max_wal_size=256MB", "-c", "min_wal_size=64MB"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    ports: ["127.0.0.1:5439:5432"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U kaskad"], interval: 3s, timeout: 3s, retries: 30 }
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb"]
+    ports: ["127.0.0.1:6389:6379"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 3s, timeout: 3s, retries: 30 }
+
+  api:
+    <<: *api
+    command: ["sh", "-c", "alembic upgrade head && python -m app.ingestion bootstrap && uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-server-header"]
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u;u.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 5s
+      timeout: 4s
+      retries: 60
+
+  worker:
+    <<: *api
+    command: ["arq", "app.worker.Worker"]
+    depends_on: { api: { condition: service_healthy } }
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    image: kaskad-web
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    # Reachable from this computer only. See docs/security.md before opening it to a network.
+    ports: ["${KASKAD_BIND:-127.0.0.1}:${KASKAD_PORT:-8080}:8080"]
+    depends_on: { api: { condition: service_healthy } }
+
+volumes:
+  db:

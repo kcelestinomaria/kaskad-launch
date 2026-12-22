@@ -1,0 +1,6 @@
+name: A record is wrong
+description: A place, link, date or label does not match its source
+labels: [data]
+body:
+  - { type: input, id: link, attributes: { label: Address of the record in KASKAD }, validations: { required: true } }
+  - { type: textarea, id: why, attributes: { label: What is wrong, description: Quote the source if you can. }, validations: { required: true } }

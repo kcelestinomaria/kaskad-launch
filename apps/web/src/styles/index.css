@@ -1,0 +1,84 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/schibsted-grotesk';
+@import '@fontsource-variable/spline-sans-mono';
+@import 'maplibre-gl/dist/maplibre-gl.css';
+
+@theme {
+  --font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --font-mono: 'Spline Sans Mono Variable', ui-monospace, monospace;
+  --color-ground: #0b1017;
+  --color-surface: #111923;
+  --color-raised: #182330;
+  --color-rule: #293747;
+  --color-ink: #f1f5f9;
+  --color-soft: #c5d0dc;
+  --color-mute: #9baabc;
+  --color-accent: #72b7ff;
+  --color-ok: #35b88a;
+  --color-warn: #e5b454;
+  --color-crit: #e36f6f;
+  --color-paper: #f3f1ea;
+  --color-print: #17202b;
+  --text-lead: 1.8rem;
+  --text-lead--line-height: 1.18;
+  --ease-fall: cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+@layer base {
+  html { color-scheme: dark; background: var(--color-ground); }
+  body { @apply bg-ground text-ink font-sans antialiased; font-size: 15px; line-height: 1.5; font-feature-settings: 'ss01'; overscroll-behavior: none; }
+  #root { height: 100dvh; }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.012em; }
+  p { text-wrap: pretty; }
+  button, a, input, select, textarea, summary { -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled), summary, select { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 2px; }
+  ::selection { background: #72b7ff44; }
+  * { scrollbar-width: thin; scrollbar-color: #33455a transparent; }
+}
+
+/* The line grammar. The same four strokes mean the same four things in text, tables, the graph and scenarios. */
+@utility state-line {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.24em;
+  text-decoration-color: #7d90a6;
+  text-decoration-skip-ink: none;
+}
+.state-observed { text-decoration-style: solid; }
+.state-reported { text-decoration-style: dashed; }
+.state-inferred { text-decoration-style: dotted; text-decoration-thickness: 2px; }
+.state-hypothetical { text-decoration-style: double; }
+
+@utility quiet-link {
+  text-decoration: underline;
+  text-decoration-color: #4a5f77;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 0.15s;
+  &:hover { text-decoration-color: var(--color-accent); }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes slide-in { from { transform: translateX(24px); opacity: 0; } }
+@keyframes sheet-up { from { transform: translateY(32px); opacity: 0; } }
+@utility animate-rise { animation: rise 0.35s var(--ease-fall) backwards; }
+@utility animate-panel { animation: sheet-up 0.25s var(--ease-fall); @media (width >= 64rem) { animation-name: slide-in; } }
+
+/* Waiting is drawn as unfinished engraving, not a grey block. */
+@keyframes etch { to { background-position: 160px 0; } }
+.etching { background: repeating-linear-gradient(115deg, #1c2836 0 1px, transparent 1px 7px), linear-gradient(90deg, transparent, #1d2a39 40%, transparent 80%); background-size: auto, 160px 100%; animation: etch 1.4s linear infinite; }
+
+.maplibregl-canvas:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -3px; }
+::marker { font-variant-numeric: normal; }
+.maplibregl-ctrl-attrib { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  @page { margin: 18mm; }
+  html, body, #root { height: auto; background: white; color-scheme: light; }
+  .no-print { display: none !important; }
+  .print-flow { display: block !important; height: auto !important; overflow: visible !important; padding: 0 !important; background: white !important; }
+}

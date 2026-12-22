@@ -1,0 +1,39 @@
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _data() -> Path:
+    """The nearest `data` folder above this file: the repository root in development, /srv in the container."""
+    here = Path(__file__).resolve()
+    return next((p / "data" for p in here.parents if (p / "data" / "geo").is_dir()), here.parent / "data")
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="KASKAD_", env_file=".env", extra="ignore")
+
+    database_url: str = "postgresql+psycopg://kaskad:kaskad-local@127.0.0.1:5439/kaskad"
+    redis_url: str = "redis://127.0.0.1:6389/0"
+    data_dir: Path = _data()
+    # Required for operator endpoints (triggering ingestion). Empty means those endpoints are switched off.
+    admin_token: str = ""
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    rate_limit_per_minute: int = 300
+    trust_proxy: bool = False
+    nvd_api_key: str = ""
+    user_agent: str = "kaskad-ingest/0.1 (open-source feed reader)"
+    # Optional language model. Any server with an OpenAI-style /chat/completions endpoint and tool calling.
+    ai_base_url: str = ""
+    ai_api_key: str = ""
+    ai_model: str = ""
+    retention_days_audit: int = 180
+
+    @property
+    def ai_enabled(self) -> bool:
+        return bool(self.ai_base_url and self.ai_model)
+
+
+@lru_cache
+def settings() -> Settings:
+    return Settings()

@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.db import SessionLocal
 from app.models import AuditLog, Entity, Evidence, IngestionRun, RawRecord, Relationship, Source
+from app.services import waitlist
 
 from . import store
 from .adapters import registry
@@ -177,7 +178,11 @@ def due(db: Session) -> list[str]:
 
 
 def refresh() -> int:
-    """One scheduled visit: drop old audit entries, then run what is due."""
+    """One scheduled visit: drop old audit entries, resend waitlist emails that failed, then run what is due."""
+    try:
+        waitlist.notify()
+    except Exception:
+        log.exception("waitlist emails failed")
     with SessionLocal() as db:
         db.execute(delete(AuditLog).where(AuditLog.at < datetime.now(UTC) - timedelta(days=settings().retention_days_audit)))
         db.commit()

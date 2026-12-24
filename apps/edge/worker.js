@@ -17,7 +17,10 @@ export default {
     }
 
     const headers = new Headers(request.headers)
-    headers.delete('Cookie')
+    // Only our own cookie goes on.
+    const session = /(?:^|;\s*)(kaskad_session=[\w-]+)/.exec(request.headers.get('Cookie') ?? '')?.[1]
+    if (session) headers.set('Cookie', session)
+    else headers.delete('Cookie')
     // Set here, never copied from the visitor, because the API trusts them.
     headers.set('X-Real-IP', request.headers.get('CF-Connecting-IP') ?? 'unknown')
     headers.set('X-Proxy-Secret', env.PROXY_SECRET)

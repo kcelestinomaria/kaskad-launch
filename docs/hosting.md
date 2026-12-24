@@ -19,6 +19,18 @@ You need the [Neon command line](https://neon.com/docs/cli), signed in, and `neo
 
 Changes to the API are not deployed by a push. Run step 2 again. After changing dependencies in `pyproject.toml`, run `uv lock` in `apps/api` first.
 
+## Accounts and waitlist
+
+Neon Auth sends the sign-in codes. Its address reaches the API by itself, and must also be listed under `connect-src` in `apps/web/public/_headers`. Set up once:
+
+1. `neon neon-auth enable --branch production`
+2. `neon neon-auth config email-password update --branch production --enabled=false`. Codes only: a password could be set for an address nobody has confirmed.
+3. `neon neon-auth domain add https://kaskad.cc --branch production`
+4. In [Resend](https://resend.com), verify `kaskad.cc` and make an API key that can only send. Neon's shared sender is meant for testing and is rate-limited, so enter Resend as the custom SMTP server in the Neon console under **Auth**.
+5. Add `RESEND_API_KEY` and `WAITLIST_TO`, the address that hears about new entries, to `.env.hosting`. Deploy the API again.
+
+Every waitlist entry is stored first and emailed second. Emails that fail are tried again at the next scheduled update. Entries whose address is not confirmed within an hour are sent marked as such. For the whole list, run in `apps/api`: `python -m app.services.waitlist > waitlist.csv`. That file holds personal data, so keep it out of the repository.
+
 ## Website on Cloudflare
 
 1. In **Workers & Pages**, create an application from this repository. Keep the name `kaskad-launch`, leave the build command empty and keep the deploy command `npx wrangler deploy`. Every push to `main` then updates the site.
@@ -34,4 +46,4 @@ Each pull request also gets a preview on its own address, linked from the pull r
 - The API refuses requests that do not carry the secret, so its own address cannot be used to get around the rate limit. Two paths stay open: `/api/live`, which only says it is running, and `/api/scheduled/refresh`, which accepts Neon's scheduler alone.
 - The rate limit is counted in memory, so it is per running copy of the API.
 - The API and database sleep when nobody visits and wake on the next request.
-- Private work is kept per address. Work started on `localhost:8080` does not appear on `kaskad.cc`.
+- Work started on `localhost:8080` does not appear on `kaskad.cc`. Work saved on `kaskad.cc` before accounts moves into the account when its owner signs in from the same browser.

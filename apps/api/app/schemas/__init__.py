@@ -116,3 +116,25 @@ class ReportIn(BaseModel):
     entityId: str | None = None
     event: Literal["unavailable", "compromised"] = "unavailable"
     question: str | None = Field(default=None, max_length=500)
+
+
+class ProofIn(BaseModel):
+    token: str = Field(min_length=16, max_length=512)
+
+
+Feature = Literal["watchlist", "inventory", "team", "reports", "api"]
+
+
+class WaitlistIn(BaseModel):
+    """Asks what people do and have done, which predicts more than whether they like an idea."""
+    email: str = Field(max_length=254, pattern=r"^\s*[^@\s]+@[^@\s]+\.[^@\s]+\s*$")
+    feature: Feature
+    role: Literal["it", "security", "msp", "journalist", "researcher", "student", "other"]
+    size: Literal["1", "2-10", "11-50", "51-250", "251+"]
+    frequency: Literal["daily", "weekly", "monthly", "rarely"]
+    budget: Literal["0", "1-9", "10-29", "30-99", "100+", "employer"]
+    story: str = Field(default="", max_length=2000)
+    call: bool = False
+    contact: str = Field(default="", max_length=200)
+    consent: Literal[True]
+    website: str = Field(default="", max_length=200)

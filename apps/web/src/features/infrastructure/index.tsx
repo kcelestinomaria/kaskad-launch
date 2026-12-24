@@ -8,6 +8,7 @@ import { StateLine, UiIcon } from '@/components/glyphs'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/field'
 import { entityQuery } from '@/components/inspector'
+import { ProLink } from '@/features/pro/features'
 import { useDebounced, useDesktop, usePanel, useTitle } from '@/hooks'
 import { get, query } from '@/lib/api'
 import { cn } from '@/lib/cn'
@@ -34,7 +35,7 @@ export default function Infrastructure() {
   const step = product ? 2 : maker ? 1 : 0
   return (
     <div className="flex h-full flex-col pb-14 lg:pb-0">
-      <header className="border-b border-rule px-5 py-6 lg:px-10"><h1 className="text-lead font-semibold">Who makes it, and what it relies on</h1><p className="mt-1.5 max-w-2xl text-soft">Software makers named in official records, their products and the documented dependencies between them.</p></header>
+      <header className="border-b border-rule px-5 py-6 lg:px-10"><h1 className="text-lead font-semibold">Who makes it, and what it relies on</h1><p className="mt-1.5 max-w-2xl text-soft">Software makers named in official records, their products and the documented dependencies between them.</p><div className="mt-3"><ProLink to="inventory">Check your whole software list at once</ProLink></div></header>
       <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(260px,1fr)_minmax(260px,1fr)_minmax(320px,1.4fr)]">
         {(desktop || step === 0) && <Column>
           <div className="sticky top-0 z-10 bg-ground p-4"><Input type="search" aria-label="Find a maker" placeholder="Find a maker" value={q} onChange={(e) => setQ(e.target.value)} /></div>

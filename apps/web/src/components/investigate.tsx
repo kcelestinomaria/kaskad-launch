@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { get, request, send } from '@/lib/api'
 import { plural } from '@/lib/words'
 import { UiIcon } from './glyphs'
+import { useSignedIn } from './sign-in'
 import { Button } from './ui/button'
 import { Dialog } from './ui/dialog'
 import { Input } from './ui/field'
@@ -19,6 +20,7 @@ export function AddToInvestigation({ ids, suggestion, label = 'Add to investigat
   const [done, setDone] = useState<InvestigationRow | null>(null)
   const qc = useQueryClient()
   const nav = useNavigate()
+  const [guard, signIn] = useSignedIn()
   const list = useQuery({ ...investigationsQuery, enabled: open })
   const add = useMutation({
     mutationFn: async (to: InvestigationRow | null) => {
@@ -30,8 +32,8 @@ export function AddToInvestigation({ ids, suggestion, label = 'Add to investigat
   })
   return (
     <>
-      <Button variant={variant} onClick={() => { setTitle(suggestion.slice(0, 120)); setDone(null); setOpen(true) }} disabled={!ids.length}><UiIcon name="case" />{label}</Button>
-      <Dialog open={open} onOpenChange={setOpen} title={done ? 'Added' : label} description={done ? undefined : 'Investigations are private to this browser.'}>
+      <Button variant={variant} onClick={() => guard(() => { setTitle(suggestion.slice(0, 120)); setDone(null); setOpen(true) })} disabled={!ids.length}><UiIcon name="case" />{label}</Button>{signIn}
+      <Dialog open={open} onOpenChange={setOpen} title={done ? 'Added' : label} description={done ? undefined : 'Investigations are private to you.'}>
         {done ? (
           <div className="space-y-5"><p className="text-soft">Now in “{done.title}”.</p><div className="flex gap-3"><Button variant="solid" asChild><Link to={`/investigations/${done.id}`}>Open investigation</Link></Button><Button onClick={() => setOpen(false)}>Keep looking</Button></div></div>
         ) : (

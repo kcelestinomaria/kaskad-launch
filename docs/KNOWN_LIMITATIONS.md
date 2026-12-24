@@ -13,7 +13,7 @@
 **Product**
 
 - The interface is in English.
-- No accounts, roles or shared investigations. No connectors to MISP or OpenCTI, and no import of your own inventory.
+- Accounts need Neon Auth, so a self-hosted copy has none. No roles or shared investigations. No connectors to MISP or OpenCTI, and no import of your own inventory.
 - Questions are matched by rules, so unusual wording can fall back to a text search.
 - The graph holds 500 records and 1,500 links. At that size, on a machine without a graphics card, panning ran at about 20 frames a second.
 - The globe took about 7 seconds to finish on the same machine. The headline appeared in 1 to 2 seconds. It has not been measured on a graphics card.

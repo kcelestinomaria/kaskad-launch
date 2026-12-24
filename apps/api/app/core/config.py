@@ -30,6 +30,12 @@ class Settings(BaseSettings):
     proxy_secret: str = ""
     # Turn on only on Neon Functions, which removes X-Neon-* headers from outside requests. Anywhere else they can be forged.
     neon_triggers: bool = False
+    # Neon Auth's address. Set, private work needs an account; empty, it belongs to the browser. Neon provides it to its functions.
+    auth_url: str = Field("", validation_alias=AliasChoices("KASKAD_AUTH_URL", "NEON_AUTH_BASE_URL"))
+    # Where waitlist entries are sent, through resend.com. Without these they are only stored.
+    resend_api_key: str = ""
+    waitlist_to: str = ""
+    mail_from: str = "Kaskad <waitlist@kaskad.cc>"
     nvd_api_key: str = ""
     user_agent: str = "kaskad-ingest/0.1 (open-source feed reader)"
     # Optional language model. Any server with an OpenAI-style /chat/completions endpoint and tool calling.

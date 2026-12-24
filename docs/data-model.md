@@ -9,6 +9,8 @@
 | `raw_records` | The upstream original and its hash, for incremental updates |
 | `ingestion_runs` | Every attempt, with counts and errors |
 | `investigations`, `investigation_items`, `findings`, `reports` | Private work, tied to a workspace hash |
+| `sessions` | Signed-in browsers, by cookie digest |
+| `waitlist` | Answers from people who want a planned feature, and whether their address is confirmed |
 | `audit_log` | Creation, deletion and export of private work, and operator actions |
 
 ## Rules the database enforces

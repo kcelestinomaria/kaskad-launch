@@ -1,6 +1,7 @@
 import { Entity } from '@kaskad/shared-types'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { get, query, request, workspaceKey } from '@/lib/api'
+import { enterCode, sendCode } from '@/lib/account'
 import { PLACES, guessRegion, place } from '@/lib/region'
 import { ago, confidenceWord, date, entityDate, evidenceState, plural, shortName } from '@/lib/words'
 
@@ -43,4 +44,19 @@ describe('api', () => {
   })
   it('refuses data that breaks the contract', async () => { vi.stubGlobal('fetch', async () => new Response('{"id":1}')); await expect(get(Entity, '/x')).rejects.toThrow() })
   it('explains a server that is down', async () => { vi.stubGlobal('fetch', async () => { throw new TypeError('x') }); await expect(request('/x')).rejects.toThrow('did not answer') })
+})
+
+describe('signing in', () => {
+  const reply = (body: object, status = 200) => new Response(JSON.stringify(body), { status })
+  it('trades the code for a session and brings earlier work along', async () => {
+    const f = vi.fn(async (url: string, _i: RequestInit) => url.startsWith('https://auth') ? reply({ token: 'proof', user: {} }) : reply({ email: 'a@example.com', moved: 2 })); vi.stubGlobal('fetch', f)
+    const key = workspaceKey()
+    expect(await enterCode('https://auth.example', 'a@example.com', '123456')).toEqual({ email: 'a@example.com', moved: 2 })
+    expect(f.mock.calls[0][0]).toBe('https://auth.example/sign-in/email-otp'); expect(f.mock.calls[0][1].credentials).toBe('omit')
+    expect(f.mock.calls[1][0]).toBe('/api/account/session'); expect((f.mock.calls[1][1].headers as Record<string, string>)['X-Workspace-Key']).toBe(key)
+  })
+  it('says what went wrong in plain words', async () => {
+    vi.stubGlobal('fetch', async () => reply({ code: 'INVALID_OTP' }, 400)); await expect(enterCode('https://a', 'a@b.c', '000000')).rejects.toThrow('not right')
+    vi.stubGlobal('fetch', async () => reply({}, 429)); await expect(sendCode('https://a', 'a@b.c')).rejects.toThrow('Wait a minute')
+  })
 })

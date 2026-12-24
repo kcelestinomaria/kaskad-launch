@@ -108,3 +108,8 @@ export const SourceRow = z.object({
   lastRun: z.object({ status: z.string(), startedAt: z.string(), finishedAt: date, records: z.number(), unchanged: z.number(), errors: z.array(z.object({ error: z.string() }).loose()), errorCount: z.number() }).nullable(),
 })
 export type SourceRow = z.infer<typeof SourceRow>
+
+export const PRO_FEATURES = ['watchlist', 'inventory', 'team', 'reports', 'api'] as const
+export type ProFeature = (typeof PRO_FEATURES)[number]
+export const Account = z.object({ enabled: z.boolean(), authUrl: z.string().nullable(), email: z.string().nullable(), waitlist: z.array(z.enum(PRO_FEATURES)) })
+export type Account = z.infer<typeof Account>

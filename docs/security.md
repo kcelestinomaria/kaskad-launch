@@ -2,7 +2,9 @@
 
 ## Private work
 
-There are no accounts. Each browser makes a random 256-bit key and keeps it in local storage; the server stores only its SHA-256. Whoever holds the key can open the workspace. If the browser's storage is cleared, the work cannot be recovered. Export reports you want to keep.
+**On kaskad.cc**, private work belongs to an account. Neon Auth emails a six-digit code and the API trades the result, once, for its own cookie, which scripts cannot read and which lasts 60 days. The server stores the cookie's SHA-256 only. There are no passwords, and password sign-up must stay off in Neon Auth: it would let someone register another person's address first. Deleting an account removes its investigations, reports and waitlist answers.
+
+**On a server without `KASKAD_AUTH_URL`** there are no accounts. Each browser makes a random 256-bit key and keeps it in local storage; the server stores only its SHA-256. Whoever holds the key can open the workspace. If the browser's storage is cleared, the work cannot be recovered. Export reports you want to keep.
 
 ## Opening it to a network
 
@@ -12,7 +14,7 @@ By default KASKAD listens on your own computer only. Before you set `KASKAD_BIND
 - change `POSTGRES_PASSWORD`;
 - know that behind another proxy all visitors share one rate limit, unless you configure nginx's `real_ip` module.
 
-The public site at kaskad.cc is set up as described in [hosting.md](hosting.md). It uses TLS and has no sign-in: anyone can read the public records, and private work is protected only by its key.
+The public site at kaskad.cc is set up as described in [hosting.md](hosting.md). It uses TLS. Anyone can read the public records; private work needs an account.
 
 ## Untrusted text
 
@@ -22,4 +24,4 @@ For the optional model, source text is fenced as data and cannot close its own f
 
 ## Not included
 
-KASKAD contains no scanning, exploitation or credential handling. It has no roles, sign-in or shared workspaces.
+KASKAD contains no scanning, exploitation or credential handling. It has no roles or shared workspaces.

@@ -8,6 +8,7 @@ import pytest
 BASE = os.environ.get("KASKAD_TEST_SERVER", "postgresql://kaskad:kaskad-local@127.0.0.1:5439")
 os.environ["KASKAD_DATABASE_URL"] = BASE.replace("postgresql://", "postgresql+psycopg://") + "/kaskad_test"
 os.environ["KASKAD_ADMIN_TOKEN"] = "operator-secret"
+os.environ["KASKAD_AUTH_URL"] = ""
 os.environ["KASKAD_RATE_LIMIT_PER_MINUTE"] = "100000"
 for name in ("BASE_URL", "API_KEY", "MODEL"):
     os.environ[f"KASKAD_AI_{name}"] = ""

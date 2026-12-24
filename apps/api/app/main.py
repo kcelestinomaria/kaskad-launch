@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
+from app.api.account import router as account
 from app.api.routes import api
 from app.core.config import settings
 from app.core.security import Guard
@@ -15,3 +16,4 @@ app.add_middleware(Guard)
 app.add_middleware(CORSMiddleware, allow_origins=settings().cors_origins.split(","), allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
                    allow_headers=["Content-Type", "X-Workspace-Key", "Authorization"])
 app.include_router(api)
+app.include_router(account)

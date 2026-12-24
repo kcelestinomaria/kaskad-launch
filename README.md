@@ -19,7 +19,7 @@ In December 2021, attackers found a way into Log4j, a small piece of free softwa
 
 KASKAD turns records like that into something you can see and question. It reads 18 public sources on attacks, software flaws and official warnings, joins them into one graph, and tells you in plain words what is happening, who relies on what, and how each fact is known.
 
-You do not need a security background. You do not need an account or a paid key. It runs on your own computer.
+You do not need a security background. You do not need a paid key. It runs on your own computer without an account; on kaskad.cc, an email address is needed only to save investigations and reports.
 
 ## Start
 

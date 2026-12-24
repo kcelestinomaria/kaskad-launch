@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { Empty, Etching, Problem } from '@/components/feedback'
 import { Button } from '@/components/ui/button'
 import { Choice, Input, Select } from '@/components/ui/field'
+import { ProLink } from '@/features/pro/features'
 import { useDebounced, usePanel, useTitle } from '@/hooks'
 import { get, query } from '@/lib/api'
 import { count, date, plural, shortName } from '@/lib/words'
@@ -32,7 +33,7 @@ export default function Exposure() {
   return (
     <div className="h-full overflow-y-auto px-5 pt-7 pb-24 lg:px-10 lg:pb-12">
       <div className="mx-auto max-w-[1180px]">
-        <header className="mb-7 max-w-2xl"><h1 className="text-lead font-semibold">Is your software on this list?</h1><p className="mt-2 text-[16px] leading-relaxed text-soft">These flaws have been used in real attacks, or are critical and new. Search for a product you use. If it is here, install the maker’s update.</p></header>
+        <header className="mb-7 max-w-2xl"><h1 className="text-lead font-semibold">Is your software on this list?</h1><p className="mt-2 text-[16px] leading-relaxed text-soft">These flaws have been used in real attacks, or are critical and new. Search for a product you use. If it is here, install the maker’s update.</p><div className="mt-3"><ProLink to="watchlist">Get an alert when something you use is added</ProLink></div></header>
         <div className="mb-8 max-w-xl"><Input type="search" aria-label="Search by product or maker" placeholder="Try Cisco, Chrome or WordPress" value={q} onChange={(e) => setQ(e.target.value)} className="h-12 bg-surface text-[17px]" /></div>
         <Field match={term} onPick={openEntity} />
         <div className="mt-10 flex flex-wrap items-end justify-between gap-4">

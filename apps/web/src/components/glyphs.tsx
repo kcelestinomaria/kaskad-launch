@@ -27,6 +27,7 @@ const Icon = ({ d, className, w = 1.6 }: { d: string; className?: string; w?: nu
 export const TypeGlyph = ({ type, className }: { type: EntityType; className?: string }) => <Icon d={GLYPH[type]} className={className} />
 
 const UI = {
+  user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4.5 20.500c0-9 15-9 15 0', bell: 'M6 17V11a6 6 0 0 1 12 0v6M4 17h16M10 20.500h4',
   search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.2 15.200L20.5 20.5', close: 'M5.5 5.500l13 13M18.5 5.500l-13 13', out: 'M8 5h11v11M19 5L5 19', back: 'M20 12H5M11 5.500L4.5 12l6.5 6.5',
   graph: 'M6 7.500a2.5 2.5 0 1 0 0-.010M18 5.500a2 2 0 1 0 0-.010M15 19a2.5 2.5 0 1 0 0-.010M8.2 8.500l5.3 8M8.5 6.700L16 5.7', case: 'M4 5h7l2 2.500h7V19H4zM8 13h8', report: 'M6 3.500h9l4 4V20.500H6zM9.5 11h6M9.5 15h6',
   cascade: 'M4 4v4M8 4v7.500M12 4v11M16 4v13.500M20 4v16', sources: 'M4 7h16M4 12h16M4 17h10', plus: 'M12 5v14M5 12h14', check: 'M4.5 12.500l5 5L19.5 7', more: 'M5 12h.01M12 12h.01M19 12h.01', down: 'M6 9.500l6 6 6-6',

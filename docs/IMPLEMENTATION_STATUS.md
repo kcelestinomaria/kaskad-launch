@@ -11,7 +11,8 @@
 | Scenarios | Done |
 | Investigations and reports | Done |
 | Optional language model | Done; tested with a stand-in server only |
-| Accounts, roles, sharing | Not started |
+| Accounts by email code | Done, on servers with Neon Auth |
+| Roles, sharing, alerts, own inventory | Not started, waitlist open |
 | MISP and OpenCTI, own inventories | Not started |
 | Translation of the interface or of sources | Not started |
 

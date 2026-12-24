@@ -13,6 +13,9 @@ export function workspaceKey(): string {
   return key
 }
 
+/** The key if this browser already has one, without making one. */
+export const savedWorkspaceKey = () => localStorage.getItem(KEY)
+
 export class ApiError extends Error {
   constructor(readonly status: number, message: string) { super(message) }
 }
@@ -37,8 +40,8 @@ export async function get<T extends z.ZodType>(schema: T, path: string): Promise
   return schema.parse(await (await request(path)).json())
 }
 
-export async function send<T extends z.ZodType>(schema: T, method: string, path: string, body?: unknown): Promise<z.infer<T>> {
-  return schema.parse(await (await request(path, { method, body: body === undefined ? undefined : JSON.stringify(body) })).json())
+export async function send<T extends z.ZodType>(schema: T, method: string, path: string, body?: unknown, headers?: Record<string, string>): Promise<z.infer<T>> {
+  return schema.parse(await (await request(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })).json())
 }
 
 export function query(params: Record<string, string | number | boolean | string[] | null | undefined>): string {

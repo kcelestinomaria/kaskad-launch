@@ -216,3 +216,24 @@ class AuditLog(Base):
     actor: Mapped[str] = mapped_column(String(64))
     action: Mapped[str] = mapped_column(String(48))
     subject: Mapped[str] = mapped_column(Text, default="")
+
+
+class LoginSession(Base):
+    """A signed-in browser. Only the digest of its cookie is kept, so a copy of this table opens nothing."""
+    __tablename__ = "sessions"
+    digest: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    email: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(TS, server_default=func.now())
+    expires_at: Mapped[datetime] = mapped_column(TS)
+
+
+class WaitlistEntry(Base):
+    __tablename__ = "waitlist"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    created_at: Mapped[datetime] = mapped_column(TS, server_default=func.now())
+    email: Mapped[str] = mapped_column(Text, index=True)
+    feature: Mapped[str] = mapped_column(String(24))
+    answers: Mapped[dict] = mapped_column(JSONB)
+    confirmed_at: Mapped[datetime | None] = mapped_column(TS)  # the person proved the address is theirs
+    notified_at: Mapped[datetime | None] = mapped_column(TS)  # we were told about this entry

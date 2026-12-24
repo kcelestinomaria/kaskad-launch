@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
 import { Empty, Etching, Problem } from '@/components/feedback'
 import { UiIcon } from '@/components/glyphs'
+import { useSignedIn } from '@/components/sign-in'
 import { Button } from '@/components/ui/button'
 import { Choice, Select } from '@/components/ui/field'
 import { usePanel, useTitle } from '@/hooks'
@@ -23,6 +24,7 @@ export default function Scenarios() {
   const picked = params.get('event')
   const event = picked === 'unavailable' || picked === 'compromised' ? picked : points.data?.find((p) => p.entity.id === id)?.entity.type === 'software' ? 'compromised' : 'unavailable'
   const run = useQuery({ queryKey: ['scenario', id, event], enabled: !!id && !!points.data, queryFn: () => get(Scenario, `/scenarios/run${query({ entity: id, event })}`), placeholderData: (p) => p })
+  const [guard, signIn] = useSignedIn()
   const report = useMutation({ mutationFn: () => send(Report, 'POST', '/reports', { kind: 'scenario', entityId: id, event }), onSuccess: (r) => nav(`/reports/${r.id}`) })
   const change = (k: string, v: string) => set((p) => { p.set(k, v); if (k === 'start') p.delete('event'); p.delete('entity'); return p })
   if (points.error) return <Problem error={points.error} retry={() => void points.refetch()} className="p-8" />
@@ -39,7 +41,7 @@ export default function Scenarios() {
             <optgroup label="Invented practice region">{demo.map((p) => <option key={p.entity.id} value={p.entity.id}>{p.entity.name} ({count(p.dependents)})</option>)}</optgroup>
           </Select></label>
         <Choice label="Event" value={event} onChange={(v) => change('event', v)} options={[{ value: 'unavailable', label: 'stopped working' }, { value: 'compromised', label: 'were compromised' }]} />
-        <Button className="ml-auto" onClick={() => report.mutate()} disabled={!s || report.isPending}><UiIcon name="report" />{report.isPending ? 'Saving' : 'Save as report'}</Button>
+        <Button className="ml-auto" onClick={() => guard(() => report.mutate())} disabled={!s || report.isPending}><UiIcon name="report" />{report.isPending ? 'Saving' : 'Save as report'}</Button>{signIn}
       </div>
       {report.error && <p role="alert" className="px-5 pt-2 text-crit lg:px-10">{report.error.message}</p>}
       {run.error ? <Problem error={run.error} retry={() => void run.refetch()} className="p-10" /> : !s ? <Etching className="max-w-lg p-10" /> : (

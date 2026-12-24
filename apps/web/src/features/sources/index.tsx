@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 import { Etching, Problem } from '@/components/feedback'
 import { UiIcon } from '@/components/glyphs'
+import { ProLink } from '@/features/pro/features'
 import { useTitle } from '@/hooks'
 import { cn } from '@/lib/cn'
 import { get } from '@/lib/api'
@@ -16,7 +17,7 @@ export default function Sources() {
   const rows = q.data?.filter((s) => s.id !== 'kaskad'), own = q.data?.find((s) => s.id === 'kaskad')
   return (
     <div className="h-full overflow-y-auto px-5 pt-7 pb-24 lg:px-10"><div className="mx-auto max-w-[1000px]">
-      <header className="mb-8 max-w-2xl"><h1 className="text-lead font-semibold">Where this comes from</h1><p className="mt-1.5 text-[16px] leading-relaxed text-soft">Everything in KASKAD comes from these public sources, and every statement links back to one. When a source stops answering, it says so here.</p></header>
+      <header className="mb-8 max-w-2xl"><h1 className="text-lead font-semibold">Where this comes from</h1><p className="mt-1.5 text-[16px] leading-relaxed text-soft">Everything in KASKAD comes from these public sources, and every statement links back to one. When a source stops answering, it says so here.</p><div className="mt-3"><ProLink to="api">Use this data in your own tools</ProLink></div></header>
       {q.isPending ? <Etching lines={9} /> : q.error ? <Problem error={q.error} retry={() => void q.refetch()} /> : (
         <ul className="divide-y divide-rule border-y border-rule">{rows!.map((s) => (
           <li key={s.id} className="grid gap-x-8 gap-y-3 py-5 md:grid-cols-[1fr_250px]">

@@ -1,6 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,7 +12,8 @@ def _data() -> Path:
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="KASKAD_", env_file=".env", extra="ignore")
+    # The same .env at the repository root that Docker Compose reads, then one in the working directory.
+    model_config = SettingsConfigDict(env_prefix="KASKAD_", env_file=(_data().parent / ".env", ".env"), extra="ignore")
 
     database_url: str = "postgresql+psycopg://kaskad:kaskad-local@127.0.0.1:5439/kaskad"
     redis_url: str = "redis://127.0.0.1:6389/0"
@@ -21,6 +23,8 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     rate_limit_per_minute: int = 300
     trust_proxy: bool = False
+    # When set, only the proxy that sends this value in X-Proxy-Secret may call the API. /api/live stays open.
+    proxy_secret: str = ""
     nvd_api_key: str = ""
     user_agent: str = "kaskad-ingest/0.1 (open-source feed reader)"
     # Optional language model. Any server with an OpenAI-style /chat/completions endpoint and tool calling.
@@ -28,6 +32,13 @@ class Settings(BaseSettings):
     ai_api_key: str = ""
     ai_model: str = ""
     retention_days_audit: int = 180
+
+    @field_validator("database_url")
+    @classmethod
+    def _driver(cls, url: str) -> str:
+        """Hosted databases hand out postgres:// or postgresql:// links. SQLAlchemy needs the driver named."""
+        scheme, sep, rest = url.partition("://")
+        return f"postgresql+psycopg://{rest}" if sep and scheme in {"postgres", "postgresql"} else url
 
     @property
     def ai_enabled(self) -> bool:

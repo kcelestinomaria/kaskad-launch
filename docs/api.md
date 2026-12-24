@@ -2,7 +2,7 @@
 
 Interactive reference: `/api/docs`. All paths start with `/api`.
 
-**Public:** `/health`, `/sources`, `/briefing`, `/world`, `/timeline`, `/sectors`, `/countries/{iso}`, `/incidents`, `/search`, `/ask`, `/entities/{id}`, `/entities/{id}/neighbours`, `/relationships/{id}`, `/graph`, `/path`, `/vulnerabilities`, `/vulnerabilities/field`, `/suppliers`, `/suppliers/{id}/products`, `/scenarios`, `/scenarios/run`, `/export/stix`.
+**Public:** `/live` (no database, for frequent probes), `/health`, `/sources`, `/briefing`, `/world`, `/timeline`, `/sectors`, `/countries/{iso}`, `/incidents`, `/search`, `/ask`, `/entities/{id}`, `/entities/{id}/neighbours`, `/relationships/{id}`, `/graph`, `/path`, `/vulnerabilities`, `/vulnerabilities/field`, `/suppliers`, `/suppliers/{id}/products`, `/scenarios`, `/scenarios/run`, `/export/stix`.
 
 **Private:** `/investigations` and `/reports`, with the header `X-Workspace-Key` (32 random bytes, base64url). A record in another workspace answers 404, the same as one that does not exist.
 

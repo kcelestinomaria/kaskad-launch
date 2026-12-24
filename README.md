@@ -26,8 +26,8 @@ You do not need a security background. You do not need an account or a paid key.
 You need [Docker](https://docs.docker.com/get-docker/).
 
 ```sh
-git clone https://github.com/kcelestinomaria/kaskad.git
-cd kaskad
+git clone https://github.com/kcelestinomaria/kaskad-launch.git
+cd kaskad-launch
 docker compose up
 ```
 

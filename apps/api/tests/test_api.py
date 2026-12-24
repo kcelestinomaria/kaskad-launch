@@ -154,3 +154,32 @@ def test_rate_limit(api, monkeypatch):
 def test_stix_export_of_a_graph(api):
     ids = ",".join(eid(api, q, t) for q, t in (("Night Owl", "threat_actor"), ("CVE-2026-1001", "vulnerability"), ("Sweden", "country"), ("Acme Gateway", "software")))
     check_stix(api.get("/api/export/stix", params={"ids": ids}).json())
+
+
+def test_the_probe_leaves_the_database_alone(api):
+    from sqlalchemy import event
+
+    from app.core.db import engine
+
+    used = []
+
+    def note(*_):
+        used.append(1)
+
+    event.listen(engine, "checkout", note)
+    try:
+        assert api.get("/api/live").json() == {"ok": True}
+        assert not used
+        api.get("/api/health")
+        assert used
+    finally:
+        event.remove(engine, "checkout", note)
+
+
+def test_only_the_proxy_gets_in_when_a_secret_is_set(api, monkeypatch):
+    from app.core.config import settings
+    monkeypatch.setattr(settings(), "proxy_secret", "between-us")
+    assert api.get("/api/health").status_code == 403
+    assert api.get("/api/health", headers={"X-Proxy-Secret": "guess"}).status_code == 403
+    assert api.get("/api/health", headers={"X-Proxy-Secret": "between-us"}).status_code == 200
+    assert api.get("/api/live").status_code == 200

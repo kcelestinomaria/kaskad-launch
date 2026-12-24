@@ -80,7 +80,7 @@ function span(r: Range) {
 }
 
 function WorldBrief({ region, onCountry }: { region: string | null; onCountry: (iso: string) => void }) {
-  const q = useQuery({ queryKey: ['briefing', region], queryFn: () => get(Briefing, `/briefing${query({ country: region })}`), refetchInterval: 5 * 60_000 })
+  const q = useQuery({ queryKey: ['briefing', region], queryFn: () => get(Briefing, `/briefing${query({ country: region })}`), refetchInterval: 60 * 60_000 })
   const { openEntity } = usePanel()
   const [filter, setFilter] = useState<Filter>('all')
   const [all, setAll] = useState(false)

@@ -55,6 +55,12 @@ def need(value, what: str):
 
 # ---------------------------------------------------------------- public intelligence
 
+@api.get("/live")
+def live() -> dict[str, bool]:
+    """For frequent probes. It must not touch the database, or a hosted one could never go to sleep."""
+    return {"ok": True}
+
+
 @api.get("/health")
 def health(db: DB) -> dict[str, Any]:
     return {"ok": True, "entities": db.scalar(select(func.count()).select_from(E)), "ai": settings().ai_enabled}

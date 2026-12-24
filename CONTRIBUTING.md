@@ -41,6 +41,8 @@ npm run dev                     # http://localhost:5173
 
 The database listens on port 5439 and Redis on 6389, so they do not clash with ones you already run. Tests use their own database, `kaskad_test`.
 
+To use a hosted PostgreSQL such as Neon, set `KASKAD_DATABASE_URL` in `.env` at the repository root. The API, the migrations and Docker Compose all read it. Tests ignore it and stay on the local server.
+
 ## Before you open a pull request
 
 ```sh

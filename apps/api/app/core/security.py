@@ -47,6 +47,10 @@ class Guard(BaseHTTPMiddleware):
         return request.client.host if request.client else "unknown"
 
     async def dispatch(self, request: Request, call_next):
+        secret = settings().proxy_secret
+        if secret and request.url.path != "/api/live":
+            if not hmac.compare_digest(request.headers.get("x-proxy-secret", "").encode(), secret.encode()):
+                return JSONResponse({"detail": "Use the public address of this site."}, 403)
         now, window = time.monotonic(), self.hits[self.client(request)]
         while window and now - window[0] > 60:
             window.popleft()

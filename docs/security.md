@@ -12,6 +12,8 @@ By default KASKAD listens on your own computer only. Before you set `KASKAD_BIND
 - change `POSTGRES_PASSWORD`;
 - know that behind another proxy all visitors share one rate limit, unless you configure nginx's `real_ip` module.
 
+The public site at kaskad.cc is set up as described in [hosting.md](hosting.md). It uses TLS and has no sign-in: anyone can read the public records, and private work is protected only by its key.
+
 ## Untrusted text
 
 Everything from a source is treated as hostile. Markup is removed before storage, only http and https links are kept, XML is parsed without entities, and pages run under a Content Security Policy that allows no outside scripts or connections. Links to leak sites and attackers' channels are dropped.

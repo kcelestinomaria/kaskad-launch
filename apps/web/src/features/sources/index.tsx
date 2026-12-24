@@ -12,7 +12,7 @@ import { ago, count, date, plural } from '@/lib/words'
 const FRESH = { current: ['Up to date', 'text-ok'], late: ['Late', 'text-warn'], stale: ['Out of date', 'text-crit'], snapshot: ['Stored copy', 'text-warn'] } as const
 export default function Sources() {
   useTitle('Sources')
-  const q = useQuery({ queryKey: ['sources'], queryFn: () => get(z.array(SourceRow), '/sources'), refetchInterval: 60_000 })
+  const q = useQuery({ queryKey: ['sources'], queryFn: () => get(z.array(SourceRow), '/sources'), refetchInterval: 60 * 60_000 })
   const rows = q.data?.filter((s) => s.id !== 'kaskad'), own = q.data?.find((s) => s.id === 'kaskad')
   return (
     <div className="h-full overflow-y-auto px-5 pt-7 pb-24 lg:px-10"><div className="mx-auto max-w-[1000px]">

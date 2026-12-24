@@ -7,6 +7,8 @@ export default {
     const url = new URL(request.url)
     // Private work travels with its key, so it must never cross the network unencrypted.
     if (url.protocol !== 'https:' && url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') return fail(403, 'Open this site over https.')
+    // Only previews have this link. The live Worker does the rest, including the checks below.
+    if (env.LIVE_SITE) return env.LIVE_SITE.fetch(request)
     if (!env.API_ORIGIN || !env.PROXY_SECRET) return fail(503, 'KASKAD’s server is not connected yet.')
     if (request.body) {
       const size = request.headers.get('Content-Length')

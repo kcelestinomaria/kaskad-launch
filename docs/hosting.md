@@ -27,6 +27,8 @@ Changes to the API are not deployed by a push. Run step 2 again. After changing 
 
 The first deployment connects `kaskad.cc` and creates its DNS record and certificate. Delete any existing CNAME record for `kaskad.cc` first, or that step fails.
 
+Each pull request also gets a preview on its own address, linked from the pull request. A preview shows the website from that branch with live data from `kaskad.cc`, so API changes do not appear in it. Test those with `python scripts/deploy_api.py --branch NAME`.
+
 ## Good to know
 
 - The API refuses requests that do not carry the secret, so its own address cannot be used to get around the rate limit. Two paths stay open: `/api/live`, which only says it is running, and `/api/scheduled/refresh`, which accepts Neon's scheduler alone.

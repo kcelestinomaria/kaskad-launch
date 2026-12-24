@@ -34,6 +34,18 @@ def operator(authorization: str = Header(default="")) -> None:
         raise HTTPException(401, "Operator token missing or wrong.")
 
 
+def scheduler(x_neon_trigger_invocation_id: str = Header(default="")) -> None:
+    """Neon's scheduler sends no secret. Its header is the proof, because Neon strips it from everyone else's requests."""
+    if not settings().neon_triggers:
+        raise HTTPException(403, "Scheduled updates are off.")
+    if not x_neon_trigger_invocation_id:
+        raise HTTPException(401, "Only the scheduler may call this.")
+
+
+# These check their caller themselves or give nothing away.
+OPEN = {"/api/live", "/api/scheduled/refresh"}
+
+
 class Guard(BaseHTTPMiddleware):
     """Per-client sliding-window rate limit plus conservative response headers."""
 
@@ -48,7 +60,7 @@ class Guard(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next):
         secret = settings().proxy_secret
-        if secret and request.url.path != "/api/live":
+        if secret and request.url.path not in OPEN:
             if not hmac.compare_digest(request.headers.get("x-proxy-secret", "").encode(), secret.encode()):
                 return JSONResponse({"detail": "Use the public address of this site."}, 403)
         now, window = time.monotonic(), self.hits[self.client(request)]

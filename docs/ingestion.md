@@ -1,6 +1,6 @@
 # Ingestion
 
-The worker wakes every three hours and updates sources that are due. Sources are read side by side and written one at a time. One bad record is logged and skipped; one failing source does not stop the rest. Both are shown on the Sources page.
+The worker wakes every three hours and updates sources that are due. On [kaskad.cc](hosting.md), Neon’s scheduler does this instead. Sources are read side by side and written one at a time. One bad record is logged and skipped; one failing source does not stop the rest. Both are shown on the Sources page.
 
 | Source | Provides | Terms |
 | --- | --- | --- |

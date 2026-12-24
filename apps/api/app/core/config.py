@@ -1,7 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import field_validator
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,9 +13,12 @@ def _data() -> Path:
 
 class Settings(BaseSettings):
     # The same .env at the repository root that Docker Compose reads, then one in the working directory.
-    model_config = SettingsConfigDict(env_prefix="KASKAD_", env_file=(_data().parent / ".env", ".env"), extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="KASKAD_", env_file=(_data().parent / ".env", ".env"), extra="ignore",
+                                      populate_by_name=True)
 
-    database_url: str = "postgresql+psycopg://kaskad:kaskad-local@127.0.0.1:5439/kaskad"
+    # Neon gives its functions the direct link of the branch they run on. Ingestion holds a session lock, so a pooled one will not do.
+    database_url: str = Field("postgresql+psycopg://kaskad:kaskad-local@127.0.0.1:5439/kaskad",
+                              validation_alias=AliasChoices("KASKAD_DATABASE_URL", "DATABASE_URL_UNPOOLED"))
     redis_url: str = "redis://127.0.0.1:6389/0"
     data_dir: Path = _data()
     # Required for operator endpoints (triggering ingestion). Empty means those endpoints are switched off.
@@ -25,6 +28,8 @@ class Settings(BaseSettings):
     trust_proxy: bool = False
     # When set, only the proxy that sends this value in X-Proxy-Secret may call the API. /api/live stays open.
     proxy_secret: str = ""
+    # Turn on only on Neon Functions, which removes X-Neon-* headers from outside requests. Anywhere else they can be forged.
+    neon_triggers: bool = False
     nvd_api_key: str = ""
     user_agent: str = "kaskad-ingest/0.1 (open-source feed reader)"
     # Optional language model. Any server with an OpenAI-style /chat/completions endpoint and tool calling.

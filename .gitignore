@@ -10,3 +10,4 @@ __pycache__/
 .neon
 .env.local
 .wrangler/
+.env.hosting

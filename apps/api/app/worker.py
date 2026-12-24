@@ -4,31 +4,19 @@ No source is read more often than every six hours, and each visit wakes a hosted
 
 import asyncio
 import logging
-from datetime import UTC, datetime, timedelta
 
 from arq import cron
 from arq.connections import RedisSettings
-from sqlalchemy import delete
 
 from app.core.config import settings
-from app.core.db import SessionLocal
-from app.ingestion.runner import due, run_all
-from app.models import AuditLog
+from app.ingestion import runner
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
-def _refresh() -> int:
-    with SessionLocal() as db:
-        db.execute(delete(AuditLog).where(AuditLog.at < datetime.now(UTC) - timedelta(days=settings().retention_days_audit)))
-        db.commit()
-        ids = due(db)
-        return len(run_all(db, ids)) if ids else 0
-
-
 async def refresh(_ctx) -> int:
-    return await asyncio.to_thread(_refresh)
+    return await asyncio.to_thread(runner.refresh)
 
 
 class Worker:

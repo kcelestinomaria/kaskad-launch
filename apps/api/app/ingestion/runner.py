@@ -10,7 +10,9 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import delete, select, text, update
 from sqlalchemy.orm import Session
 
-from app.models import Entity, Evidence, IngestionRun, RawRecord, Relationship, Source
+from app.core.config import settings
+from app.core.db import SessionLocal
+from app.models import AuditLog, Entity, Evidence, IngestionRun, RawRecord, Relationship, Source
 
 from . import store
 from .adapters import registry
@@ -172,3 +174,12 @@ def due(db: Session) -> list[str]:
         if not s or not s.last_success_at or now - s.last_success_at > timedelta(hours=a.info.interval_hours * 0.9):
             out.append(id_)
     return out
+
+
+def refresh() -> int:
+    """One scheduled visit: drop old audit entries, then run what is due."""
+    with SessionLocal() as db:
+        db.execute(delete(AuditLog).where(AuditLog.at < datetime.now(UTC) - timedelta(days=settings().retention_days_audit)))
+        db.commit()
+        ids = due(db)
+        return len(run_all(db, ids)) if ids else 0

@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     rate_limit_per_minute: int = 300
     trust_proxy: bool = False
+    # When set, only the proxy that sends this value in X-Proxy-Secret may call the API. /api/live stays open.
+    proxy_secret: str = ""
     nvd_api_key: str = ""
     user_agent: str = "kaskad-ingest/0.1 (open-source feed reader)"
     # Optional language model. Any server with an OpenAI-style /chat/completions endpoint and tool calling.

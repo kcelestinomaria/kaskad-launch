@@ -174,3 +174,12 @@ def test_the_probe_leaves_the_database_alone(api):
         assert used
     finally:
         event.remove(engine, "checkout", note)
+
+
+def test_only_the_proxy_gets_in_when_a_secret_is_set(api, monkeypatch):
+    from app.core.config import settings
+    monkeypatch.setattr(settings(), "proxy_secret", "between-us")
+    assert api.get("/api/health").status_code == 403
+    assert api.get("/api/health", headers={"X-Proxy-Secret": "guess"}).status_code == 403
+    assert api.get("/api/health", headers={"X-Proxy-Secret": "between-us"}).status_code == 200
+    assert api.get("/api/live").status_code == 200

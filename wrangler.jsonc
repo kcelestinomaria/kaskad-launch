@@ -11,9 +11,11 @@
     "run_worker_first": ["/api/*"]
   },
   "routes": [{ "pattern": "kaskad.cc", "custom_domain": true }],
-  // One address only: private work lives in the browser per address, so a second one would look empty.
+  // One address only: private work lives in the browser per address, so a second one would look empty. Previews are the exception.
   "workers_dev": false,
-  "preview_urls": false,
+  "preview_urls": true,
   // API_ORIGIN and PROXY_SECRET are set in the dashboard. Do not erase them on deploy.
-  "keep_vars": true
+  "keep_vars": true,
+  // Pull requests get their own test address. It hands /api to the live Worker, so it holds no secret.
+  "previews": { "services": [{ "binding": "LIVE_SITE", "service": "kaskad-launch" }] }
 }

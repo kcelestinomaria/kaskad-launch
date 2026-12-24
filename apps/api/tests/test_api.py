@@ -183,3 +183,37 @@ def test_only_the_proxy_gets_in_when_a_secret_is_set(api, monkeypatch):
     assert api.get("/api/health", headers={"X-Proxy-Secret": "guess"}).status_code == 403
     assert api.get("/api/health", headers={"X-Proxy-Secret": "between-us"}).status_code == 200
     assert api.get("/api/live").status_code == 200
+
+
+def test_only_the_scheduler_starts_an_update(api, monkeypatch):
+    from app.core.config import settings
+    from app.ingestion import runner
+    monkeypatch.setattr(runner, "refresh", lambda: 3)
+    monkeypatch.setattr(settings(), "proxy_secret", "between-us")
+    path, tick = "/api/scheduled/refresh", {"X-Neon-Trigger-Invocation-Id": "abc"}
+    assert api.post(path, headers=tick).status_code == 403  # off unless the host is known to strip the header
+    monkeypatch.setattr(settings(), "neon_triggers", True)
+    assert api.post(path).status_code == 401
+    assert api.post(path, headers=tick).json() == {"ok": True, "sources": 3}
+
+    def broken():
+        raise RuntimeError("no network")
+
+    monkeypatch.setattr(runner, "refresh", broken)
+    assert api.post(path, headers=tick).json() == {"ok": False}
+
+
+def test_a_scheduled_visit_drops_old_audit_entries(api, monkeypatch):
+    from datetime import UTC, datetime, timedelta
+
+    from sqlalchemy import func, select
+
+    from app.core.db import SessionLocal
+    from app.ingestion import runner
+    from app.models import AuditLog
+    monkeypatch.setattr(runner, "due", lambda db: [])
+    with SessionLocal() as db:
+        db.add(AuditLog(actor="old", action="test", at=datetime.now(UTC) - timedelta(days=400)))
+        db.commit()
+        assert runner.refresh() == 0
+        assert not db.scalar(select(func.count()).select_from(AuditLog).where(AuditLog.actor == "old"))

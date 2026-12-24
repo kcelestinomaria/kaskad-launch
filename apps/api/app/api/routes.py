@@ -1,3 +1,4 @@
+import logging
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
@@ -8,7 +9,7 @@ from sqlalchemy.orm import Session, aliased
 from app.ai import agent
 from app.core.config import settings
 from app.core.db import SessionLocal, get_db
-from app.core.security import operator, workspace
+from app.core.security import operator, scheduler, workspace
 from app.graph import service as graph
 from app.investigations import analysis, reports
 from app.models import (
@@ -39,6 +40,7 @@ from app.services.plain import TYPE, explain
 from app.services.search import escape, search
 
 api = APIRouter(prefix="/api")
+log = logging.getLogger(__name__)
 DB = Annotated[Session, Depends(get_db)]
 WS = Annotated[str, Depends(workspace)]
 E, R = Entity, Relationship
@@ -401,6 +403,17 @@ def export_graph(ids: str, db: DB) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------- operator
+
+@api.post("/scheduled/refresh", dependencies=[Depends(scheduler)], include_in_schema=False)
+def scheduled_refresh() -> dict[str, Any]:
+    """Runs what is due before answering. A failure is logged, not returned: the next visit tries again, so a retry storm would only cost."""
+    from app.ingestion.runner import refresh
+    try:
+        return {"ok": True, "sources": refresh()}
+    except Exception:
+        log.exception("scheduled refresh failed")
+        return {"ok": False}
+
 
 @api.post("/admin/ingest", status_code=202, dependencies=[Depends(operator)])
 def ingest(tasks: BackgroundTasks, db: DB, source: Annotated[list[str] | None, Query()] = None) -> dict[str, str]:

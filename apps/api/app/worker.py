@@ -1,4 +1,6 @@
-"""Scheduled ingestion. Each source has its own interval; the worker wakes every 30 minutes and runs what is due."""
+"""Scheduled ingestion. Each source has its own interval; the worker wakes every three hours and runs what is due.
+
+No source is read more often than every six hours, and each visit wakes a hosted database that sleeps when idle."""
 
 import asyncio
 import logging
@@ -31,7 +33,7 @@ async def refresh(_ctx) -> int:
 
 class Worker:
     functions = [refresh]
-    cron_jobs = [cron(refresh, minute={0, 30}, run_at_startup=True, timeout=1500, unique=True)]
+    cron_jobs = [cron(refresh, hour=set(range(0, 24, 3)), minute=0, run_at_startup=True, timeout=1500, unique=True)]
     redis_settings = RedisSettings.from_dsn(settings().redis_url)
     job_timeout = 1500
     max_jobs = 1

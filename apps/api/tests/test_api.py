@@ -154,3 +154,23 @@ def test_rate_limit(api, monkeypatch):
 def test_stix_export_of_a_graph(api):
     ids = ",".join(eid(api, q, t) for q, t in (("Night Owl", "threat_actor"), ("CVE-2026-1001", "vulnerability"), ("Sweden", "country"), ("Acme Gateway", "software")))
     check_stix(api.get("/api/export/stix", params={"ids": ids}).json())
+
+
+def test_the_probe_leaves_the_database_alone(api):
+    from sqlalchemy import event
+
+    from app.core.db import engine
+
+    used = []
+
+    def note(*_):
+        used.append(1)
+
+    event.listen(engine, "checkout", note)
+    try:
+        assert api.get("/api/live").json() == {"ok": True}
+        assert not used
+        api.get("/api/health")
+        assert used
+    finally:
+        event.remove(engine, "checkout", note)

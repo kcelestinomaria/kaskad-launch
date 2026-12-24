@@ -9,7 +9,7 @@ x-api: &api
   security_opt: ["no-new-privileges:true"]
   cap_drop: [ALL]
   environment: &env
-    KASKAD_DATABASE_URL: postgresql+psycopg://kaskad:${POSTGRES_PASSWORD:-kaskad-local}@db:5432/kaskad
+    KASKAD_DATABASE_URL: ${KASKAD_DATABASE_URL:-postgresql+psycopg://kaskad:${POSTGRES_PASSWORD:-kaskad-local}@db:5432/kaskad}
     KASKAD_REDIS_URL: redis://redis:6379/0
     KASKAD_DATA_DIR: /srv/data
     KASKAD_ADMIN_TOKEN: ${KASKAD_ADMIN_TOKEN:-}
@@ -45,7 +45,7 @@ services:
     command: ["sh", "-c", "alembic upgrade head && python -m app.ingestion bootstrap && uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-server-header"]
     depends_on: { db: { condition: service_healthy }, redis: { condition: service_healthy } }
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request as u;u.urlopen('http://127.0.0.1:8000/api/health')"]
+      test: ["CMD", "python", "-c", "import urllib.request as u;u.urlopen('http://127.0.0.1:8000/api/live')"]
       interval: 5s
       timeout: 4s
       retries: 60
